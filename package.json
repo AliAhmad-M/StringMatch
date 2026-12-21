@@ -1,0 +1,22 @@
+{
+  "name": "string-matching",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "test": "tsx --test \"test/**/*.test.ts\"",
+    "build": "tsc",
+    "bench": "node --expose-gc dist/tools/bench/run.js",
+    "bench:pilot": "node --expose-gc dist/tools/bench/run.js --pilot"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  }
+}

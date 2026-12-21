@@ -1,0 +1,1098 @@
+{
+  "mode": "pilot",
+  "startedAt": "2026-12-20T18:18:14.517Z",
+  "finishedAt": "2026-12-20T18:18:22.202Z",
+  "nodeVersion": "v24.13.0",
+  "platform": "win32 10.0.22621 (x64)",
+  "cpuModel": "Intel(R) Xeon(R) CPU E3-1505M v6 @ 3.00GHz",
+  "cpuCores": 8,
+  "exposeGc": true,
+  "baseSeed": 807505,
+  "totalCells": 69,
+  "totalSummaryRows": 199,
+  "totalSampleRows": 1333,
+  "noisyCellCount": 120,
+  "noisyCells": [
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.9316
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "dna",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4811
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.787
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4872
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "dna",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.3574
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.5198
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1285
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1235
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1168
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.314
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "binary",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 1.081
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "binary",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4486
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4351
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "binary",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1503
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4678
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.4544
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.3576
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2901
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1929
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "repetitive",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2243
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2495
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.23
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2606
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.165
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2392
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1766
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 1000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1471
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1538
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2542
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 10000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1474
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.2167
+    },
+    {
+      "experiment": "E1",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1635
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.1632
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1114
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.1515
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.11
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.1576
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "dna",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.1111
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.11
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "dna",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.1075
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.1316
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1369
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1049
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1157
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.2
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.1838
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "binary",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.1094
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.2103
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.142
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1183
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.1297
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.2283
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.1088
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.2464
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.1169
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.1066
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.1304
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 4,
+      "scenario": "present-mid",
+      "searchCv": 0.2115
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.8093
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.6311
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "present-mid",
+      "searchCv": 0.5805
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.1075
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 64,
+      "scenario": "present-mid",
+      "searchCv": 0.1774
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 256,
+      "scenario": "present-mid",
+      "searchCv": 0.1246
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.1804
+    },
+    {
+      "experiment": "E2",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "present-mid",
+      "searchCv": 0.2916
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "naive",
+      "textType": "binary",
+      "n": 100000,
+      "m": 64,
+      "scenario": "alphabet",
+      "searchCv": 0.1837
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "alphabet",
+      "searchCv": 0.2552
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "alphabet",
+      "searchCv": 0.2174
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "rabinKarp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 16,
+      "scenario": "alphabet",
+      "searchCv": 0.1538
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 64,
+      "scenario": "alphabet",
+      "searchCv": 0.2553
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 100000,
+      "m": 64,
+      "scenario": "alphabet",
+      "searchCv": 0.1203
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "alphabet",
+      "searchCv": 0.1716
+    },
+    {
+      "experiment": "E3",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 64,
+      "scenario": "alphabet",
+      "searchCv": 0.1308
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "early",
+      "searchCv": 0.1243
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "early",
+      "searchCv": 0.1231
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "early",
+      "searchCv": 0.119
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "late",
+      "searchCv": 0.1009
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "late",
+      "searchCv": 0.2205
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "many",
+      "searchCv": 0.2343
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "many",
+      "searchCv": 0.2668
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "none",
+      "searchCv": 0.1368
+    },
+    {
+      "experiment": "E4",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "none",
+      "searchCv": 0.2187
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "naive",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 16,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.1313
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 16,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.2431
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "rabinKarp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 16,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.256
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 64,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.2454
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "rabinKarp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 64,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.1008
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 256,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.3524
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 50000,
+      "m": 64,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.2258
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 50000,
+      "m": 256,
+      "scenario": "repeated-prefix",
+      "searchCv": 0.1311
+    },
+    {
+      "experiment": "E5",
+      "algorithm": "kmp",
+      "textType": "adversarial",
+      "n": 10000,
+      "m": 64,
+      "scenario": "all-match",
+      "searchCv": 0.2263
+    },
+    {
+      "experiment": "E6",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "mod-65521",
+      "searchCv": 0.1339
+    },
+    {
+      "experiment": "E6",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "mod-1000000007",
+      "searchCv": 0.1598
+    },
+    {
+      "experiment": "E6",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "mod-1000000007",
+      "searchCv": 0.1668
+    },
+    {
+      "experiment": "E6",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "mod-1000000007",
+      "searchCv": 0.1795
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 7,
+      "scenario": "short-common",
+      "searchCv": 0.3257
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 7,
+      "scenario": "short-common",
+      "searchCv": 0.3458
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 8,
+      "scenario": "short-rare",
+      "searchCv": 0.3534
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 8,
+      "scenario": "short-rare",
+      "searchCv": 0.3754
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 8,
+      "scenario": "short-rare",
+      "searchCv": 0.3148
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 6,
+      "scenario": "short-absent",
+      "searchCv": 0.2075
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 6,
+      "scenario": "short-absent",
+      "searchCv": 0.1871
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "phrase-2w",
+      "searchCv": 0.2189
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "phrase-2w",
+      "searchCv": 0.1315
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "rabinKarp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 16,
+      "scenario": "phrase-2w",
+      "searchCv": 0.1265
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 14,
+      "scenario": "phrase-3w",
+      "searchCv": 0.2165
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 14,
+      "scenario": "phrase-3w",
+      "searchCv": 0.165
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 15,
+      "scenario": "timestamp-prefix",
+      "searchCv": 0.1814
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 15,
+      "scenario": "timestamp-prefix",
+      "searchCv": 0.1531
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 64,
+      "scenario": "long-64",
+      "searchCv": 0.1703
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 256,
+      "scenario": "long-256",
+      "searchCv": 0.1449
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 256,
+      "scenario": "long-256",
+      "searchCv": 0.1533
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "naive",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "long-1024",
+      "searchCv": 0.1475
+    },
+    {
+      "experiment": "E7",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 100000,
+      "m": 1024,
+      "scenario": "long-1024",
+      "searchCv": 0.1287
+    },
+    {
+      "experiment": "E8",
+      "algorithm": "naive",
+      "textType": "repetitive",
+      "n": 200000,
+      "m": 32,
+      "scenario": "log-m32",
+      "searchCv": 0.1328
+    },
+    {
+      "experiment": "E8",
+      "algorithm": "kmp",
+      "textType": "repetitive",
+      "n": 200000,
+      "m": 32,
+      "scenario": "log-m32",
+      "searchCv": 0.2665
+    },
+    {
+      "experiment": "E8",
+      "algorithm": "rabinKarp",
+      "textType": "repetitive",
+      "n": 200000,
+      "m": 256,
+      "scenario": "log-m256",
+      "searchCv": 0.1061
+    },
+    {
+      "experiment": "E8",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 200000,
+      "m": 32,
+      "scenario": "log-m32",
+      "searchCv": 0.1038
+    },
+    {
+      "experiment": "E8",
+      "algorithm": "kmp",
+      "textType": "corpus",
+      "n": 200000,
+      "m": 256,
+      "scenario": "log-m256",
+      "searchCv": 0.1454
+    }
+  ],
+  "sinkTotal": 1184868
+}

@@ -1,0 +1,379 @@
+\documentclass[preprint,10pt]{elsarticle}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{hyperref}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=0.8em,
+  xrightmargin=0.8em,
+  aboveskip=0.5em,
+  belowskip=0.5em
+}
+
+\journal{CS-251 Algorithms Project Report}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Empirical and Theoretical Analysis of Naive, Rabin-Karp, and Knuth-Morris-Pratt String Matching}
+
+\author{By Ali Ahmad | T6 String Matching}
+
+\begin{abstract}
+Exact string matching is used in log search, text indexing, and chat history lookup. This project compares three algorithms, Naive search, Rabin-Karp, and Knuth-Morris-Pratt (KMP), written in TypeScript on Node.js over plain \texttt{Uint8Array} buffers. We run eight experiments (E1 to E8) across 92 benchmark cells with text sizes from $10^3$ to $10^7$ bytes, pattern lengths from 4 to 1,024 bytes, four text types, match-position tests, adversarial repeated-prefix and all-match inputs, and five Rabin-Karp moduli. On synthetic assistant logs (E7, $n = 10^6$), Naive takes 2.43 ms to 4.50 ms, slightly faster than KMP (2.63 ms to 5.53 ms) and roughly five times faster than Rabin-Karp (14.99 ms to 25.79 ms). Naive mismatches on the first byte most of the time, staying near 1.05 comparisons per byte, while Rabin-Karp pays a multiply and modulo on every byte. On repetitive logs at $n = 10^7$ (E8), KMP finishes in 61.43 ms to 64.55 ms compared to 122.55 ms to 153.84 ms for Naive and 173.37 ms to 189.01 ms for Rabin-Karp. On adversarial inputs (E5), KMP is the only algorithm that stays linear for both repeated-prefix and all-match cases.
+\end{abstract}
+
+\end{frontmatter}
+
+\section{Problem Statement and Design Decisions}
+\label{sec-problem}
+
+Given a text byte array $T$ of length $n$ and a pattern byte array $P$ of length $m$, exact string matching finds every index $s$ with $0 \le s \le n - m$ such that $T[s + j] = P[j]$ for all $0 \le j < m$. Table~\ref{tab-decisions} lists the rules fixed across all three algorithms so the comparison stays fair.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Fixed rules and counters used across Naive, Rabin-Karp, and KMP.}
+\label{tab-decisions}
+\begin{tabular}{@{}p{3.2cm}p{12.8cm}@{}}
+\toprule
+Decision & Fixed Rule \\
+\midrule
+Position & 0-based byte offset into the \texttt{Uint8Array} of $T$. \\
+Text encoding & Strings are encoded to UTF-8 once before search. Algorithms only see bytes, never characters. \\
+Overlapping matches & All overlaps are reported. Searching \texttt{aaaa} for \texttt{aa} returns 0, 1, and 2. \\
+$m = 0$ and $m > n$ & Return an empty list with no error. $m = n$ is valid and tested explicitly. \\
+Output & Sorted byte offsets, match count, and measured time. \\
+Comparisons & One byte-to-byte check between $T$ and $P$. Rabin-Karp hash checks are counted separately. \\
+Preprocessing & Work that only uses $P$ (KMP failure table, Rabin-Karp pattern hash and $d^{m-1} \bmod q$). Hashing the first window of $T$ counts as search time. \\
+Spurious hit & A Rabin-Karp hash hit whose byte check fails. \\
+Extra memory & Bytes allocated beyond $T$, $P$, and the output list. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Case Study and Synthetic Corpus}
+\label{sec-case-study}
+
+The library is a standalone TypeScript package built to plug into desktop assistant history search later. Because real chat logs were not available yet, we wrote a seeded generator that creates assistant-style logs and commits every seed with the code.
+
+The generator uses a 32-bit Mulberry32 PRNG to stitch together three kinds of blocks. Half of the blocks are chat lines with a repeating date-and-time prefix, a speaker tag (\texttt{user} or \texttt{assistant}), and message text with recurring assistant replies. Thirty percent are lowercase voice transcripts with no punctuation, run-on sentences, and filler words (\texttt{um}, \texttt{uh}, \texttt{like}). The last twenty percent are saved web paragraphs with repeated URLs and multi-byte UTF-8 punctuation. Words come from a 200-word list ordered common to rare using $\lfloor u^{2.2} \cdot |V| \rfloor$ so common words show up often like in real text. Each block is UTF-8 encoded and cut to the exact target length $n$. Real user logs have wider vocabularies, code snippets, and topic shifts, so using synthetic data is a known limit of this study.
+
+\section{Algorithms, Correctness, and Complexity}
+\label{sec-algorithms}
+
+Each algorithm has a prepare function that only takes $P$ and a search function that takes $T$, $P$, and the prepared data to return sorted match offsets.
+
+\subsection{Naive String Matching}
+\label{sec-naive}
+
+Naive checks every starting offset $s$ from $0$ to $n - m$ and compares bytes left to right until a mismatch happens or all $m$ bytes match. Preprocessing returns null.
+
+\begin{lstlisting}
+NaiveSearch(T, P)
+    positions <- empty list
+    m <- length(P)
+    n <- length(T)
+    if m = 0 or m > n
+        return positions
+    for start from 0 to n - m
+        offset <- 0
+        while offset < m and T[start + offset] = P[offset]
+            offset <- offset + 1
+        if offset = m
+            append start to positions
+    return positions
+\end{lstlisting}
+
+\textbf{Correctness.} The outer loop tries every \texttt{start} in $[0, n - m]$. Inside it, the while loop only advances when $T[\text{start} + \text{offset}] = P[\text{offset}]$, so \texttt{offset} reaches $m$ if and only if all $m$ bytes match. Because \texttt{start} increases by 1 each time, matches come out sorted and overlaps are kept.
+
+\textbf{Complexity.} Preprocessing takes $\Theta(1)$ time and $0$ extra bytes. In the worst case ($T = \texttt{a}^n$ and $P = \texttt{a}^{m-1}\texttt{b}$ or $P = \texttt{a}^m$), every shift does $m$ checks, giving $\Theta((n - m + 1)m) = \Theta(nm)$ time. In the best case ($P[0]$ never appears in $T$), each shift fails on its first byte, giving $\Theta(n - m + 1) = \Theta(n)$ time. On uniform random text over alphabet $\Sigma$, expected checks per shift is $\sum_{k=0}^{\infty} (1/|\Sigma|)^k = \frac{1}{1 - 1/|\Sigma|}$ ($1.333$ for $|\Sigma| = 4$ and $2.000$ for $|\Sigma| = 2$), so average-case time is $\Theta(n)$ with $O(1)$ extra space.
+
+\subsection{Rabin-Karp}
+\label{sec-rk}
+
+Rabin-Karp treats each $m$-byte window as a base-256 number modulo a prime $q$. Preprocessing computes the pattern hash $pHash$ and $h = 256^{m-1} \bmod q$. During search, the rolling hash drops the left byte, multiplies by 256, adds the new right byte, and takes mod $q$ in constant time.
+
+\begin{lstlisting}
+PrepareRabinKarp(P, q)
+    m <- length(P)
+    pHash <- 0
+    h <- 1
+    for i from 0 to m - 1
+        pHash <- (256 * pHash + P[i]) mod q
+    for i from 0 to m - 2
+        h <- (256 * h) mod q
+    return (q, pHash, h)
+
+RabinKarpSearch(T, P, q, pHash, h)
+    positions <- empty list
+    m <- length(P)
+    n <- length(T)
+    if m = 0 or m > n
+        return positions
+    tHash <- 0
+    for i from 0 to m - 1
+        tHash <- (256 * tHash + T[i]) mod q
+    for start from 0 to n - m
+        if tHash = pHash
+            offset <- 0
+            while offset < m and T[start + offset] = P[offset]
+                offset <- offset + 1
+            if offset = m
+                append start to positions
+        if start < n - m
+            tHash <- (256 * (tHash - T[start] * h) + T[start + m]) mod q
+            if tHash < 0
+                tHash <- tHash + q
+    return positions
+\end{lstlisting}
+
+\textbf{Correctness.} At every step \texttt{tHash} holds $\left(\sum_{j=0}^{m-1} T[\text{start} + j] \cdot 256^{m-1-j}\right) \bmod q$, and adding $q$ whenever it goes negative keeps it in $[0, q - 1]$. Equal windows always have equal hashes, and every hash hit is checked byte by byte so collisions never produce false matches.
+
+\textbf{Complexity.} Preprocessing takes $\Theta(m)$ time and $24$ extra bytes (three numbers). Initial window hashing takes $\Theta(m)$ and each roll takes $\Theta(1)$. With $k$ true matches and $c$ spurious hits, search takes $\Theta(n + (k + c)m)$. In the worst case (like $T = \texttt{a}^n, P = \texttt{a}^m$ or a tiny modulus where most windows collide), $k + c = \Theta(n)$ so search becomes $\Theta(nm)$. Under a uniform hash with prime $q$, expected spurious hits is $E[c] \approx n/q$, so with $q \gg m$ and few matches, expected search time is $\Theta(n)$.
+
+\subsection{Knuth-Morris-Pratt (KMP)}
+\label{sec-kmp}
+
+KMP builds a failure table $\pi$ of length $m$ where $\pi[i]$ is the length of the longest proper prefix of $P[0 \dots i]$ that is also a suffix of $P[0 \dots i]$. During search, the text index $i$ never moves backward. On a mismatch, KMP falls back to $\pi[\text{matched} - 1]$.
+
+\begin{lstlisting}
+PrepareKmp(P)
+    m <- length(P)
+    pi <- array of m zeros
+    prefixLength <- 0
+    i <- 1
+    while i < m
+        if P[i] = P[prefixLength]
+            prefixLength <- prefixLength + 1
+            pi[i] <- prefixLength
+            i <- i + 1
+        else if prefixLength > 0
+            prefixLength <- pi[prefixLength - 1]
+        else
+            pi[i] <- 0
+            i <- i + 1
+    return pi
+
+KmpSearch(T, P, pi)
+    positions <- empty list
+    m <- length(P)
+    n <- length(T)
+    if m = 0 or m > n
+        return positions
+    matched <- 0
+    for i from 0 to n - 1
+        while matched > 0 and T[i] != P[matched]
+            matched <- pi[matched - 1]
+        if T[i] = P[matched]
+            matched <- matched + 1
+        if matched = m
+            append i - m + 1 to positions
+            matched <- pi[m - 1]
+    return positions
+\end{lstlisting}
+
+\textbf{Correctness.} After each step $i$, \texttt{matched} is the longest prefix of $P$ matching a suffix of $T[0 \dots i]$. After a full match, setting \texttt{matched} to $\pi[m - 1]$ keeps the longest border instead of resetting to 0, so overlapping matches are never missed.
+
+\textbf{Complexity.} In \texttt{PrepareKmp}, \texttt{prefixLength} starts at $0$, goes up by at most 1 per increment of $i$ (at most $m - 1$ times), and drops on every fallback while staying $\ge 0$. That gives $\Theta(m)$ time and $4m$ extra bytes in a \texttt{Uint32Array}. In \texttt{KmpSearch}, \texttt{matched} can increase at most $n$ times and fall back at most $n$ times, so KMP does at most $2n$ byte comparisons and runs in $\Theta(n)$ worst-case and best-case time.
+
+\section{Implementation Notes and Validation}
+\label{sec-impl-val}
+
+All library code lives in \texttt{src/} in strict TypeScript using only plain \texttt{Uint8Array} (no Node-only APIs like \texttt{Buffer}, \texttt{fs}, or \texttt{process}), while generators, the reference matcher, and benchmarks stay in \texttt{tools/}. Passing plain \texttt{Uint8Array} instead of Node \texttt{Buffer} avoids mixed array types in V8 hot loops. Rabin-Karp uses base $256$ and default prime $q = 10^9 + 7$, so the largest intermediate value is $256(q - 1) + 255 \approx 2.56 \times 10^{11}$, safely below JavaScript's exact integer limit $2^{53} - 1 \approx 9.01 \times 10^{15}$. Because JS \texttt{\%} can return negative values after subtraction, we add $q$ when \texttt{tHash < 0}. Timed functions have no counters, and separate counted functions run in an untimed pass so counting never affects timing. None of the algorithms slice or copy $T$ or $P$ during search.
+
+Before running benchmarks, we verified all three algorithms with 21 automated tests under \texttt{tsx --test}. These cover 11 hand-checked strings (including overlaps like \texttt{aaaaa}/\texttt{aa} and \texttt{abababa}/\texttt{aba}), UTF-8 byte offsets (\texttt{a\textbackslash u00e9b\textbackslash u00e9} at offsets 1 and 4), edge lengths ($m = 0$, $m = 1$, $m = n$, $m = n + 1$, bytes 0 and 255), direct KMP failure-table checks, Rabin-Karp invalid modulus errors and $m = 1{,}024$ precision, 3,000 seeded differential cases against \texttt{Buffer.indexOf} across alphabets $\{2, 3, 4, 256\}$ and moduli $\{2, 3, 13, 101, 10^9 + 7\}$, planted control-byte patterns (\texttt{0x01} to \texttt{0x08}) in generated texts, and hand-computed counter checks. All 21 tests pass.
+
+\section{Experiments and Results}
+\label{sec-experiments}
+
+\subsection{Setup and Timing Method}
+\label{sec-setup}
+
+All runs used plain Node.js \texttt{v24.13.0} on Windows 11 x64 (\texttt{win32 10.0.22621}) with an Intel Xeon E3-1505M v6 CPU at 3.00 GHz (8 cores) and committed base seed \texttt{807505} (\texttt{0x000c5251}). Times were measured with \texttt{process.hrtime.bigint()} in milliseconds. Each cell ran warm-ups (3 on fast cells, 1 to 2 on slow cells) followed by 15 interleaved repetitions (5 on slow cells). Node ran with \texttt{--expose-gc} and called \texttt{gc()} between measurements outside timed blocks. Match lengths were summed into a sink printed at the end so V8 could not drop work, and counted passes verified exact match counts. The full run covered 92 cells, 265 summary rows, and 3,585 raw samples in \texttt{results/full-summary.csv} and \texttt{results/full-samples.csv}.
+
+\subsection{E1 (Scaling with $n$) and E2 (Scaling with $m$)}
+\label{sec-e1-e2}
+
+E1 fixes $m = 16$ and varies $n$ from $10^3$ to $10^7$ across DNA (4 symbols), binary (ASCII \texttt{0} and \texttt{1}), noisy repetitive (16-byte block with 1\% flips), and assistant corpus texts. Table~\ref{tab-e1} gives the $n = 10^7$ numbers and Figure~\ref{fig-e1} shows log-log scaling.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{E1 median search time and byte comparisons at $n = 10^7$ and $m = 16$.}
+\label{tab-e1}
+\begin{tabular}{@{}llrrr|llrrr@{}}
+\toprule
+Text & Algo & Time (ms) & Comps & Hits & Text & Algo & Time (ms) & Comps & Hits \\
+\midrule
+DNA & Naive & 58.47 & 13,331,575 & 1 & Repet. & Naive & 118.33 & 69,309,944 & 531,946 \\
+DNA & KMP & 70.30 & 12,488,904 & 1 & Repet. & KMP & 61.15 & 14,762,218 & 531,946 \\
+DNA & RK & 149.66 & 16 & 1 & Repet. & RK & 176.38 & 8,511,136 & 531,946 \\
+Binary & Naive & 84.91 & 19,998,746 & 144 & Corpus & Naive & 34.24 & 10,454,102 & 1 \\
+Binary & KMP & 94.89 & 13,728,952 & 144 & Corpus & KMP & 36.85 & 10,405,963 & 1 \\
+Binary & RK & 155.20 & 2,304 & 144 & Corpus & RK & 182.84 & 16 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e1-search-time.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e1-comparisons.png}
+\end{minipage}
+\caption{E1 ($m = 16$). Left shows search time vs $n$ on log-log axes. Right shows byte comparisons vs $n$.}
+\label{fig-e1}
+\end{figure}
+
+In Figure~\ref{fig-e1}, all lines have slope near 1 on log-log axes, showing linear scaling for fixed $m = 16$. On DNA, binary, and corpus, Naive beats KMP slightly and beats Rabin-Karp by 2x to 5x even though Rabin-Karp only does 16 byte comparisons on DNA and corpus. On repetitive text at $n = 10^7$, Naive climbs to 69.31 million comparisons (118.33 ms) while KMP stays at 14.76 million comparisons (61.15 ms), almost twice as fast.
+
+E2 fixes $n = 10^6$ and varies $m$ from 4 to 1,024 (Figure~\ref{fig-e2}). On DNA, binary, and corpus, search time stays mostly flat as $m$ grows. On repetitive text, Naive rises from 12.51 ms ($m = 16$) to 23.86 ms ($m = 1{,}024$) while KMP stays around 4.74 ms to 5.66 ms for $m \ge 64$. On the right of Figure~\ref{fig-e2}, preprocessing is tiny compared to search even at $m = 1{,}024$ (0.0209 ms prep vs 4.96 ms search for KMP, and 0.0412 ms vs 15.54 ms for Rabin-Karp).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e2-search-vs-m.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e2-prep-vs-search.png}
+\end{minipage}
+\caption{E2 ($n = 10^6$). Left shows search time vs $m$. Right shows stacked prep and search time on corpus.}
+\label{fig-e2}
+\end{figure}
+
+\subsection{E3 (Alphabet Size) and E4 (Match Position)}
+\label{sec-e3-e4}
+
+E3 tests all four text types at $n = 10^6$ for $m = 16$ and $m = 64$, and E4 tests early, late, many (3,429 hits), and absent (0 hits) queries at $n = 10^6, m = 16$ on corpus (Figure~\ref{fig-e3-e4}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.55\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e3-alphabet.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.43\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e4-position.png}
+\end{minipage}
+\caption{Left shows E3 search time and comparisons per byte by alphabet ($n = 10^6$). Right shows E4 match-position timing on corpus ($n = 10^6, m = 16$).}
+\label{fig-e3-e4}
+\end{figure}
+
+In E3, Naive's comparisons per byte match the geometric formula closely. At $m = 16$, Naive averages 1.108 on corpus (3.67 ms), 1.334 on DNA (5.16 ms, theory 1.333), and 2.001 on binary (7.66 ms, theory 2.000). On repetitive text it jumps to 6.086 (19.25 ms), while KMP stays at 1.899 (11.46 ms). In E4, early, late, many, and absent queries take nearly the same time (Naive 2.45 ms to 4.16 ms, KMP 2.56 ms to 4.57 ms, Rabin-Karp 15.27 ms to 18.34 ms) because finding all matches always scans all of $T$.
+
+\subsection{E5 (Adversarial Inputs) and E6 (Hash Collisions)}
+\label{sec-e5-e6}
+
+E5 tests repeated-prefix ($T = \texttt{a}^n, P = \texttt{a}^{m-1}\texttt{b}$) and all-match ($T = \texttt{a}^n, P = \texttt{a}^m$). Naive was capped and skipped whenever $n \cdot m > 10^8$, which covers $(10^5, 1024)$, $(10^6, 256)$, and $(10^6, 1024)$. Table~\ref{tab-e5-e6} and Figure~\ref{fig-e5} show the results.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Selected E5 adversarial cells (left) and E6 Rabin-Karp collision counts at $n = 10^6, m = 16$ (right).}
+\label{tab-e5-e6}
+\begin{tabular}{@{}lrrrr|rrrr@{}}
+\toprule
+E5 Case ($n, m$) & Algo & Time (ms) & Comps & & E6 Modulus $q$ & $n/q$ & Spurious & Time (ms) \\
+\midrule
+Rep-pref ($10^5, 256$) & Naive & 40.18 & 25,534,720 & & 13 & 76,923 & 76,289 & 19.08 \\
+Rep-pref ($10^5, 256$) & KMP & 0.78 & 199,745 & & 101 & 9,901 & 9,022 & 15.80 \\
+Rep-pref ($10^5, 256$) & RK & 1.54 & 0 & & 1,009 & 991 & 893 & 16.78 \\
+Rep-pref ($10^6, 64$) & Naive & 100.29 & 63,995,968 & & 65,521 & 15 & 16 & 15.69 \\
+Rep-pref ($10^6, 64$) & KMP & 7.29 & 1,999,937 & & $10^9 + 7$ & 0 & 0 & 15.21 \\
+All-match ($10^5, 64$) & Naive & 12.11 & 6,395,968 & & Baseline Naive & & 0 & 3.24 \\
+All-match ($10^5, 64$) & KMP & 1.60 & 100,000 & & Baseline KMP & & 0 & 3.71 \\
+All-match ($10^5, 64$) & RK & 15.08 & 6,395,968 & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.52\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e5-adversarial-repeated-prefix.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e5-adversarial-all-match.png}
+\end{minipage}
+\caption{E5 adversarial inputs. Left shows repeated-prefix scaling at $n = 10^6$. Right shows all-match at $n = 10^5, m = 64$.}
+\label{fig-e5}
+\end{figure}
+
+In Figure~\ref{fig-e5}, Naive blows up quadratically on repeated-prefix (40.18 ms vs KMP's 0.78 ms at $n = 10^5, m = 256$, a 51x gap). On all-match, Rabin-Karp hits the hash at all 99,937 windows and verifies all 64 bytes every time, matching Naive's 6.40 million comparisons and taking 15.08 ms versus Naive's 12.11 ms. KMP does 100,000 comparisons and finishes in 1.60 ms.
+
+In E6 (left of Figure~\ref{fig-e6-e8}), spurious hits follow $n / q$ closely from 76,289 at $q = 13$ down to 0 at $q = 10^9 + 7$, cutting Rabin-Karp time from 19.08 ms to 15.21 ms. Even with zero collisions, Rabin-Karp stays about 4x slower than Naive (3.24 ms) and KMP (3.71 ms).
+
+\subsection{E7 (Interactive Queries) and E8 (Long and Repetitive Logs)}
+\label{sec-e7-e8}
+
+E7 runs nine interactive queries (short words, phrases, timestamp prefix, and long 64 to 1,024 byte slices) on the corpus at $n = 10^5$ and $n = 10^6$ (Figure~\ref{fig-e7}). E8 tests $n = 10^7$ corpus and repetitive logs at $m = 32$ and $m = 256$ (right of Figure~\ref{fig-e6-e8}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e7-queries-n100000.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e7-queries-n1000000.png}
+\end{minipage}
+\caption{E7 total query time (prep plus search) on the assistant corpus at $n = 10^5$ (left) and $n = 10^6$ (right).}
+\label{fig-e7}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e6-collisions.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figures/full-e8-long-logs.png}
+\end{minipage}
+\caption{Left shows E6 spurious hits and search time vs modulus ($n = 10^6$). Right shows E8 search time and extra memory on $n = 10^7$ logs.}
+\label{fig-e6-e8}
+\end{figure}
+
+In Figure~\ref{fig-e7}, Naive takes 0.47 ms to 0.73 ms at $n = 10^5$ and 2.43 ms to 4.50 ms at $n = 10^6$, beating KMP by 10\% to 20\% on most queries at $n = 10^6$ (2.63 ms to 5.53 ms) and beating Rabin-Karp (14.99 ms to 25.79 ms) by 5x. Preprocessing bars are barely visible (at most 0.041 ms). The slight spike on \texttt{short-rare} at $n = 10^6$ happened across all three algorithms from brief background OS activity. In E8 (right of Figure~\ref{fig-e6-e8}), Naive wins on the $10^7$ corpus (31.01 ms and 32.65 ms vs KMP's 37.29 ms and 47.52 ms), but on the $10^7$ repetitive log KMP finishes in 61.43 ms ($m = 32$) and 64.55 ms ($m = 256$), over 2x faster than Naive (122.55 ms and 153.84 ms) and nearly 3x faster than Rabin-Karp (173.37 ms and 189.01 ms) while using only 128 to 1,024 extra bytes.
+
+\section{Interpretation and Discussion}
+\label{sec-interpretation}
+
+\textbf{Short interactive queries.} From E7 (Figure~\ref{fig-e7}), Naive is the fastest option for short interactive lookups on natural-language logs up to $10^6$ bytes (2.43 ms to 4.50 ms). KMP sits right behind it (under 6 ms) and is a safe alternative if logs might contain repetitive pasted text. Rabin-Karp is 4x to 6x slower and does not make sense for single-pattern search here.
+
+\textbf{Long and repetitive logs.} From E5, E8, and repetitive E1 (Table~\ref{tab-e1}, Table~\ref{tab-e5-e6}, Figures~\ref{fig-e5} and~\ref{fig-e6-e8}), KMP is the clear choice. It cuts runtime by more than half on repetitive $10^7$ logs and never degrades on repeated-prefix or all-match inputs, using only $4m$ extra bytes.
+
+\textbf{Theory vs measurements.} Two results look surprising if you only look at Big-O. First, Naive beats KMP on DNA, binary, and corpus even when KMP does fewer byte comparisons (for example, 20.00M vs 13.73M comparisons on $10^7$ binary in E1, yet 84.91 ms vs 94.89 ms). Naive's inner loop is just one byte check with predictable branches, while KMP tracks \texttt{matched}, checks the fallback loop on every byte, and reads from \texttt{Uint32Array}. Second, Rabin-Karp is the slowest on normal text despite doing almost zero byte comparisons (only 16 on $10^7$ corpus). Each rolling update is $O(1)$ in theory, but in JavaScript it runs a floating-point multiply and modulo on every byte, which costs far more per byte than a simple equality check. Rabin-Karp is built for multi-pattern search where one hash checks many patterns at once, not single-pattern search.
+
+\section{Threats to Validity and Conclusion}
+\label{sec-threats}
+
+Five limits apply to these results. First, the assistant corpus is synthetic and uses a 200-word list, while real desktop logs can include stack traces, JSON, and wider Unicode text. Second, 190 of 265 summary rows had search CV above 10\% (\texttt{results/full-meta.json}), mostly on sub-millisecond cells ($n = 10^3, 10^4$) where OS scheduling jitter matters, plus occasional background spikes like \texttt{short-rare} in E7. Reporting medians reduces outlier impact and raw samples are kept in \texttt{results/full-samples.csv}. Third, timings came from one Windows laptop on Node.js \texttt{v24.13.0} (V8), and constant factors can differ on other CPUs or compiled languages. Fourth, Naive was capped in E5 when $n \cdot m > 10^8$ (labeled \texttt{repeated-prefix-naive-capped}) so the run would finish in reasonable time. Fifth, Rabin-Karp moduli stayed below $2^{53} / 256$ to avoid \texttt{BigInt} overhead.
+
+Overall, all three algorithms pass 21 correctness and differential tests and match their theoretical comparison counts. On normal chat logs, Naive wins by a small margin over KMP because of its tight inner loop, while KMP wins by over 2x on long repetitive logs and is the only algorithm with guaranteed $\Theta(n)$ worst-case search across every input.
+
+\end{document}
