@@ -29,10 +29,15 @@
 
 \title{Empirical and Theoretical Analysis of Naive, Rabin-Karp, and Knuth-Morris-Pratt String Matching}
 
-\author{By Ali Ahmad | T6 String Matching}
+\author{Ali Ahmad (ID: 467007)}
 
 \begin{abstract}
-Exact string matching is used in log search, text indexing, and chat history lookup. This project compares three algorithms, Naive search, Rabin-Karp, and Knuth-Morris-Pratt (KMP), written in TypeScript on Node.js over plain \texttt{Uint8Array} buffers. We run eight experiments (E1 to E8) across 92 benchmark cells with text sizes from $10^3$ to $10^7$ bytes, pattern lengths from 4 to 1,024 bytes, four text types, match-position tests, adversarial repeated-prefix and all-match inputs, and five Rabin-Karp moduli. On synthetic assistant logs (E7, $n = 10^6$), Naive takes 2.43 ms to 4.50 ms, slightly faster than KMP (2.63 ms to 5.53 ms) and roughly five times faster than Rabin-Karp (14.99 ms to 25.79 ms). Naive mismatches on the first byte most of the time, staying near 1.05 comparisons per byte, while Rabin-Karp pays a multiply and modulo on every byte. On repetitive logs at $n = 10^7$ (E8), KMP finishes in 61.43 ms to 64.55 ms compared to 122.55 ms to 153.84 ms for Naive and 173.37 ms to 189.01 ms for Rabin-Karp. On adversarial inputs (E5), KMP is the only algorithm that stays linear for both repeated-prefix and all-match cases.
+
+\textbf{Note: The full code, along with a README.md file is available on GitHub at }\href{https://github.com/AliAhmad-M/StringMatch}{https://github.com/AliAhmad-M/StringMatch}.
+
+Exact string matching is used in log search, text indexing, and chat history lookup. This project compares three algorithms, Naive search, Rabin-Karp, and Knuth-Morris-Pratt (KMP), written in TypeScript on Node.js over plain \texttt{Uint8Array} buffers. We run eight experiments (E1 to E8) across 92 benchmark cells with text sizes from $10^3$ to $10^7$ bytes, pattern lengths from 4 to 1,024 bytes, four text types, match-position tests, adversarial repeated-prefix and all-match inputs, and five Rabin-Karp moduli. 
+
+On synthetic chat assistant logs (E7, $n = 10^6$), Naive takes 2.43 ms to 4.50 ms, slightly faster than KMP (2.63 ms to 5.53 ms) and roughly five times faster than Rabin-Karp (14.99 ms to 25.79 ms). Naive mismatches on the first byte most of the time, staying near 1.05 comparisons per byte, while Rabin-Karp pays a multiply and modulo on every byte. On repetitive logs at $n = 10^7$ (E8), KMP finishes in 61.43 ms to 64.55 ms compared to 122.55 ms to 153.84 ms for Naive and 173.37 ms to 189.01 ms for Rabin-Karp. On adversarial inputs (E5), KMP is the only algorithm that stays linear for both repeated-prefix and all-match cases.
 \end{abstract}
 
 \end{frontmatter}
@@ -64,12 +69,16 @@ Extra memory & Bytes allocated beyond $T$, $P$, and the output list. \\
 \end{tabular}
 \end{table}
 
-\section{Case Study and Synthetic Corpus}
+\section{Case Study and Synthetic Chat Logs}
 \label{sec-case-study}
 
-The library is a standalone TypeScript package built to plug into desktop assistant history search later. Because real chat logs were not available yet, we wrote a seeded generator that creates assistant-style logs and commits every seed with the code.
+The library is a standalone TypeScript package built to plug into desktop assistant application. A seeded generator creates assistant-style logs and commits every seed with the code.
 
-The generator uses a 32-bit Mulberry32 PRNG to stitch together three kinds of blocks. Half of the blocks are chat lines with a repeating date-and-time prefix, a speaker tag (\texttt{user} or \texttt{assistant}), and message text with recurring assistant replies. Thirty percent are lowercase voice transcripts with no punctuation, run-on sentences, and filler words (\texttt{um}, \texttt{uh}, \texttt{like}). The last twenty percent are saved web paragraphs with repeated URLs and multi-byte UTF-8 punctuation. Words come from a 200-word list ordered common to rare using $\lfloor u^{2.2} \cdot |V| \rfloor$ so common words show up often like in real text. Each block is UTF-8 encoded and cut to the exact target length $n$. Real user logs have wider vocabularies, code snippets, and topic shifts, so using synthetic data is a known limit of this study.
+The generator uses a 32-bit Mulberry32 PRNG to stitch together three kinds of blocks. Half of the blocks are chat lines with a repeating date-and-time prefix, a speaker tag (\texttt{user} or \texttt{assistant}), and message text with recurring assistant replies. 
+
+Thirty percent are lowercase voice transcripts with no punctuation, run-on sentences, and filler words (\texttt{um}, \texttt{uh}, \texttt{like}). 
+
+The last twenty percent are saved web paragraphs with repeated URLs and multi-byte UTF-8 punctuation. Words come from a 200-word list ordered common to rare using $\lfloor u^{2.2} \cdot |V| \rfloor$ so common words show up often like in real text. Each block is UTF-8 encoded and cut to the exact target length $n$.
 
 \section{Algorithms, Correctness, and Complexity}
 \label{sec-algorithms}
@@ -192,7 +201,9 @@ KmpSearch(T, P, pi)
 \section{Implementation Notes and Validation}
 \label{sec-impl-val}
 
-All library code lives in \texttt{src/} in strict TypeScript using only plain \texttt{Uint8Array} (no Node-only APIs like \texttt{Buffer}, \texttt{fs}, or \texttt{process}), while generators, the reference matcher, and benchmarks stay in \texttt{tools/}. Passing plain \texttt{Uint8Array} instead of Node \texttt{Buffer} avoids mixed array types in V8 hot loops. Rabin-Karp uses base $256$ and default prime $q = 10^9 + 7$, so the largest intermediate value is $256(q - 1) + 255 \approx 2.56 \times 10^{11}$, safely below JavaScript's exact integer limit $2^{53} - 1 \approx 9.01 \times 10^{15}$. Because JS \texttt{\%} can return negative values after subtraction, we add $q$ when \texttt{tHash < 0}. Timed functions have no counters, and separate counted functions run in an untimed pass so counting never affects timing. None of the algorithms slice or copy $T$ or $P$ during search.
+All library code lives in \texttt{src/} in strict TypeScript using only plain \texttt{Uint8Array}, while generators, the reference matcher, and benchmarks stay in \texttt{tools/}. Rabin-Karp uses base $256$ and default prime $q = 10^9 + 7$, so the largest intermediate value is $256(q - 1) + 255 \approx 2.56 \times 10^{11}$, safely below JavaScript's exact integer limit $2^{53} - 1 \approx 9.01 \times 10^{15}$. Because the \texttt{\%} operator in JS can return negative values after subtraction, we add $q$ when \texttt{tHash < 0}. 
+
+Timed functions have no counters, and separate counted functions run in an untimed pass so counting never affects timing. None of the algorithms slice or copy $T$ or $P$ during search.
 
 Before running benchmarks, we verified all three algorithms with 21 automated tests under \texttt{tsx --test}. These cover 11 hand-checked strings (including overlaps like \texttt{aaaaa}/\texttt{aa} and \texttt{abababa}/\texttt{aba}), UTF-8 byte offsets (\texttt{a\textbackslash u00e9b\textbackslash u00e9} at offsets 1 and 4), edge lengths ($m = 0$, $m = 1$, $m = n$, $m = n + 1$, bytes 0 and 255), direct KMP failure-table checks, Rabin-Karp invalid modulus errors and $m = 1{,}024$ precision, 3,000 seeded differential cases against \texttt{Buffer.indexOf} across alphabets $\{2, 3, 4, 256\}$ and moduli $\{2, 3, 13, 101, 10^9 + 7\}$, planted control-byte patterns (\texttt{0x01} to \texttt{0x08}) in generated texts, and hand-computed counter checks. All 21 tests pass.
 
@@ -365,15 +376,15 @@ In Figure~\ref{fig-e7}, Naive takes 0.47 ms to 0.73 ms at $n = 10^5$ and 2.43 ms
 
 \textbf{Short interactive queries.} From E7 (Figure~\ref{fig-e7}), Naive is the fastest option for short interactive lookups on natural-language logs up to $10^6$ bytes (2.43 ms to 4.50 ms). KMP sits right behind it (under 6 ms) and is a safe alternative if logs might contain repetitive pasted text. Rabin-Karp is 4x to 6x slower and does not make sense for single-pattern search here.
 
-\textbf{Long and repetitive logs.} From E5, E8, and repetitive E1 (Table~\ref{tab-e1}, Table~\ref{tab-e5-e6}, Figures~\ref{fig-e5} and~\ref{fig-e6-e8}), KMP is the clear choice. It cuts runtime by more than half on repetitive $10^7$ logs and never degrades on repeated-prefix or all-match inputs, using only $4m$ extra bytes.
+\textbf{Long and repetitive logs.} From E5, E8, and repetitive E1 (Table~\ref{tab-e1}, Table~\ref{tab-e5-e6}, Figures~\ref{fig-e5} and~\ref{fig-e6-e8}), KMP cuts runtime by more than half on repetitive $10^7$ logs and never degrades on repeated-prefix or all-match inputs, using only $4m$ extra bytes.
 
-\textbf{Theory vs measurements.} Two results look surprising if you only look at Big-O. First, Naive beats KMP on DNA, binary, and corpus even when KMP does fewer byte comparisons (for example, 20.00M vs 13.73M comparisons on $10^7$ binary in E1, yet 84.91 ms vs 94.89 ms). Naive's inner loop is just one byte check with predictable branches, while KMP tracks \texttt{matched}, checks the fallback loop on every byte, and reads from \texttt{Uint32Array}. Second, Rabin-Karp is the slowest on normal text despite doing almost zero byte comparisons (only 16 on $10^7$ corpus). Each rolling update is $O(1)$ in theory, but in JavaScript it runs a floating-point multiply and modulo on every byte, which costs far more per byte than a simple equality check. Rabin-Karp is built for multi-pattern search where one hash checks many patterns at once, not single-pattern search.
+\textbf{Theory vs measurements.} Firstly, Naive beats KMP on DNA, binary, and corpus even when KMP does fewer byte comparisons (for example, 20.00M vs 13.73M comparisons on $10^7$ binary in E1, yet 84.91 ms vs 94.89 ms). This is because Naive's inner loop is just one byte check, while KMP tracks \texttt{matched}, checks the fallback loop on every byte, and reads from \texttt{Uint32Array}. Secondly, Rabin-Karp is the slowest on normal text despite doing almost zero byte comparisons (only 16 on $10^7$ corpus). Each rolling update is $O(1)$ in theory, but in JavaScript it runs a floating-point multiply and modulo on every byte, which costs far more per byte than an equality check. Rabin-Karp is built for multi-pattern search where one hash checks many patterns at once, not single-pattern search.
 
 \section{Threats to Validity and Conclusion}
 \label{sec-threats}
 
-Five limits apply to these results. First, the assistant corpus is synthetic and uses a 200-word list, while real desktop logs can include stack traces, JSON, and wider Unicode text. Second, 190 of 265 summary rows had search CV above 10\% (\texttt{results/full-meta.json}), mostly on sub-millisecond cells ($n = 10^3, 10^4$) where OS scheduling jitter matters, plus occasional background spikes like \texttt{short-rare} in E7. Reporting medians reduces outlier impact and raw samples are kept in \texttt{results/full-samples.csv}. Third, timings came from one Windows laptop on Node.js \texttt{v24.13.0} (V8), and constant factors can differ on other CPUs or compiled languages. Fourth, Naive was capped in E5 when $n \cdot m > 10^8$ (labeled \texttt{repeated-prefix-naive-capped}) so the run would finish in reasonable time. Fifth, Rabin-Karp moduli stayed below $2^{53} / 256$ to avoid \texttt{BigInt} overhead.
+First, the synthetic chat logs use a 200-word list, while real desktop logs can include stack traces, JSON, and wider Unicode text. Second, timings came from a single Windows laptop on Node.js \texttt{v24.13.0} (V8), and factors can differ on other CPUs, operating systems, Node versions, or compiled languages. Fourth, Naive was capped in E5 when $n \cdot m > 10^8$ (labeled \texttt{repeated-prefix-naive-capped}) so the run would finish in reasonable time. Fifth, Rabin-Karp moduli stayed below $2^{53} / 256$ (standard JS integer limit) to avoid \texttt{BigInt} overhead.
 
-Overall, all three algorithms pass 21 correctness and differential tests and match their theoretical comparison counts. On normal chat logs, Naive wins by a small margin over KMP because of its tight inner loop, while KMP wins by over 2x on long repetitive logs and is the only algorithm with guaranteed $\Theta(n)$ worst-case search across every input.
+Overall, all three algorithms pass 21 correctness and differential tests and match their theoretical comparison counts. On normal chat logs, Naive wins by a small margin over KMP because of its simpler inner loop, while KMP wins by over 2x on long repetitive logs and is the only algorithm with guaranteed $\Theta(n)$ worst-case search across every input.
 
 \end{document}
