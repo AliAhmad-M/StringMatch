@@ -1,4 +1,4 @@
-# String Matching (CS-251 Project T6)
+# String Match
 
 TypeScript implementations and empirical benchmarks of **Naive**, **Rabin-Karp**, and **Knuth-Morris-Pratt (KMP)** exact string matching over UTF-8 byte arrays (`Uint8Array`).
 
