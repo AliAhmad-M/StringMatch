@@ -47,8 +47,8 @@ export function slicePattern(text: Uint8Array, length: number, offset: number): 
 export function buildCorpusQuerySet(corpus: Uint8Array, seed: number): NamedQuery[] {
   const rng = createPrng(seed);
   const queries: NamedQuery[] = [
-    { name: "short-common", pattern: encoder.encode("message") },
-    { name: "short-rare", pattern: encoder.encode("sentinel") },
+    { name: "short-common", pattern: encoder.encode("about") },
+    { name: "short-rare", pattern: encoder.encode("server") },
     { name: "short-absent", pattern: encoder.encode("zxqvbn") },
     { name: "phrase-2w", pattern: encoder.encode("matching entries") },
     { name: "phrase-3w", pattern: encoder.encode("check the logs") },
